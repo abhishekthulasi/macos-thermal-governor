@@ -60,10 +60,10 @@ Temperatures drop by over **25°C**, keeping core temperatures around ~46°C–5
 
 ### Option 1: Installer Package (Recommended)
 
-1. Download `macos-thermal-governor-0.1.0.pkg` from the [Latest Release](../../releases/latest).
+1. Download `macos-thermal-governor-0.1.1.pkg` from the [Latest Release](../../releases/latest).
 2. Because the package is not notarized through Apple's paid developer program, macOS Gatekeeper will block a standard double-click. Run this in Terminal to clear the quarantine flag:
    ```bash
-   xattr -d com.apple.quarantine ~/Downloads/macos-thermal-governor-0.1.0.pkg
+   xattr -d com.apple.quarantine ~/Downloads/macos-thermal-governor-0.1.1.pkg
    ```
    *Alternatively:* Right-click (Control-click) the `.pkg` file, choose **Open**, and click **Open** in the prompt.
 3. Follow the installation wizard. The daemon will automatically register and start running in the background.
