@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+    echo "Error: Please run as root: sudo macos-thermal-governor-uninstall" >&2
+    exit 1
+fi
+
+LABEL="com.local.macos-thermal-governor"
+PLIST="/Library/LaunchDaemons/${LABEL}.plist"
+BIN="/usr/local/bin/macos-thermal-governor"
+LOG="/var/log/macos-thermal-governor.log"
+SELF="/usr/local/bin/macos-thermal-governor-uninstall"
+
+echo "Stopping daemon..."
+# bootout sends SIGTERM so main.rs restores only daemon-owned Low Power Mode profiles.
+launchctl bootout "system/$LABEL" 2>/dev/null \
+    || launchctl bootout system "$PLIST" 2>/dev/null \
+    || launchctl unload "$PLIST" 2>/dev/null \
+    || true
+
+# Wait briefly for SIGTERM cleanup and pmset restoration to finish.
+sleep 0.5
+
+echo "Removing installed files, state, and runtime sockets..."
+rm -f "$PLIST" "$BIN" "${LOG}"*
+rm -f /var/db/macos-thermal-governor.state /var/db/macos-thermal-governor.tmp \
+      /var/db/thermal-lpm.state /var/db/thermal-lpm.tmp
+rm -rf /var/run/macos-thermal-governor /var/run/thermal-lpm
+
+pkgutil --forget "$LABEL" >/dev/null 2>&1 || true
+
+echo "Uninstall complete."
+rm -f "$SELF"

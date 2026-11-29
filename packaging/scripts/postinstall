@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LABEL="com.local.macos-thermal-governor"
+PLIST="/Library/LaunchDaemons/${LABEL}.plist"
+
+# Enforce root:wheel ownership and safe permissions.
+chown root:wheel "$PLIST"
+chmod 644 "$PLIST"
+chown root:wheel /usr/local/bin/macos-thermal-governor /usr/local/bin/macos-thermal-governor-uninstall
+chmod 755 /usr/local/bin/macos-thermal-governor /usr/local/bin/macos-thermal-governor-uninstall
+
+# Enable and start daemon in the system domain.
+launchctl enable "system/$LABEL" 2>/dev/null || true
+launchctl bootstrap system "$PLIST" 2>/dev/null || launchctl load -w "$PLIST" 2>/dev/null || true

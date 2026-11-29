@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LABEL="com.local.macos-thermal-governor"
+PLIST="/Library/LaunchDaemons/${LABEL}.plist"
+
+# Halt running instances by service label or plist path before upgrading.
+launchctl bootout "system/$LABEL" 2>/dev/null \
+    || launchctl bootout system "$PLIST" 2>/dev/null \
+    || launchctl unload "$PLIST" 2>/dev/null \
+    || true
