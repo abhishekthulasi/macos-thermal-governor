@@ -9,3 +9,18 @@ launchctl bootout "system/$LABEL" 2>/dev/null \
     || launchctl bootout system "$PLIST" 2>/dev/null \
     || launchctl unload "$PLIST" 2>/dev/null \
     || true
+
+# Wait up to 10s for SIGTERM cleanup and pmset restoration to finish.
+for _ in $(seq 1 20); do
+    if ! pgrep -u 0 -f '^/usr/local/bin/macos-thermal-governor($| )' >/dev/null 2>&1; then
+        break
+    fi
+    sleep 0.5
+done
+
+# Clean up legacy v0.2.0 paths and stale sockets, preserving /var/run/macos-thermal-governor/state
+# so upgrades across Swift versions can recover from a prior crash.
+rm -f /var/db/macos-thermal-governor.state /var/db/macos-thermal-governor.tmp \
+      /var/db/thermal-lpm.state /var/db/thermal-lpm.tmp \
+      /var/run/macos-thermal-governor/control.sock
+rm -rf /var/run/thermal-lpm

@@ -1,2 +1,4 @@
-/target
+/.build
+/.swiftpm
 /pkg_build
+/target

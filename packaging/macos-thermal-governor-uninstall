@@ -13,14 +13,20 @@ LOG="/var/log/macos-thermal-governor.log"
 SELF="/usr/local/bin/macos-thermal-governor-uninstall"
 
 echo "Stopping daemon..."
-# bootout sends SIGTERM so main.rs restores only daemon-owned Low Power Mode profiles.
+# bootout sends SIGTERM so the daemon restores only daemon-owned Low Power Mode profiles.
 launchctl bootout "system/$LABEL" 2>/dev/null \
     || launchctl bootout system "$PLIST" 2>/dev/null \
     || launchctl unload "$PLIST" 2>/dev/null \
     || true
 
-# Wait briefly for SIGTERM cleanup and pmset restoration to finish.
-sleep 0.5
+# Wait up to 10s for SIGTERM cleanup and pmset restoration to finish.
+for _ in $(seq 1 20); do
+    if ! launchctl print "system/$LABEL" >/dev/null 2>&1 \
+        && ! pgrep -u 0 -f '^/usr/local/bin/macos-thermal-governor($| )' >/dev/null 2>&1; then
+        break
+    fi
+    sleep 0.5
+done
 
 echo "Removing installed files, state, and runtime sockets..."
 rm -f "$PLIST" "$BIN" "${LOG}"*

@@ -8,6 +8,8 @@
     <array>
         <string>/usr/local/bin/macos-thermal-governor</string>
     </array>
+    <key>ProcessType</key>
+    <string>Background</string>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>
